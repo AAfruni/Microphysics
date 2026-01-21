@@ -58,7 +58,6 @@ integrator.atol_spec = 1.0e-10
 integrator.rtol_enuc = 1.0e-4
 integrator.atol_enuc = 1.0e-10
 
-#assumed redshift for Pop III star formation
 network.redshift = 0.0
 network.metallicity = 1
 network.dust2gas_ratio = 1
