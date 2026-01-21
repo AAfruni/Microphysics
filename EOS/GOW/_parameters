@@ -1,0 +1,76 @@
+@namespace: eos
+
+eos_gamma_default       real          1.4
+
+# define the specie names, and their masses and gammas
+species_1_name          string     "h"
+species_1_gamma         real          5./3.
+species_1_mass          real          1.67377300e-24
+
+species_2_name          string     "hp"
+species_2_gamma         real          5./3.
+species_2_mass          real          1.67377300e-24
+
+species_3_name          string     "elec"
+species_3_gamma         real          5./3.
+species_3_mass          real          9.10938300e-28
+
+species_4_name          string     "h2"
+species_4_gamma         real          1.4
+species_4_mass          real          3.34754600e-24
+
+species_5_name          string     "h2p"
+species_5_gamma         real          1.4
+species_5_mass          real          3.34754600e-24
+
+species_6_name          string     "he"
+species_6_gamma         real          5./3.
+species_6_mass          real          6.64647300e-24
+
+species_7_name          string     "hep"
+species_7_gamma         real          5./3.
+species_7_mass          real          6.64647300e-24
+
+species_8_name          string     "carbon"
+species_8_gamma         real          5./3.
+species_8_mass          real          1.99447300e-23
+
+species_9_name          string     "cp"
+species_9_gamma         real          5./3.
+species_9_mass          real          1.99447300e-23
+
+species_10_name          string     "co"
+species_10_gamma         real          1.4
+species_10_mass          real          4.65123600e-23
+
+species_11_name          string     "hcop"
+species_11_gamma         real          1.4
+species_11_mass          real          4.81861330e-23
+
+species_12_name          string     "o"
+species_12_gamma         real          5./3.
+species_12_mass          real          2.65676300e-23
+
+species_13_name          string     "si"
+species_13_gamma         real          5./3.
+species_13_mass          real          4.66370700e-23
+
+species_14_name          string     "sip"
+species_14_gamma         real          5./3.
+species_14_mass          real          4.66370700e-23
+
+species_15_name          string     "ch"
+species_15_gamma         real          1.4
+species_15_mass          real          2.16185030e-23
+
+species_16_name          string     "oh"
+species_16_gamma         real          1.4
+species_16_mass          real          2.82414030e-23
+
+species_17_name          string     "h3p"
+species_17_gamma         real          1.4
+species_17_mass          real          5.02131900e-24
+
+species_18_name          string     "op"
+species_18_gamma         real          5./3.
+species_18_mass          real          2.65676300e-23

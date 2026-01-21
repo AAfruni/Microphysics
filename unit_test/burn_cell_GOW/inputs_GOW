@@ -1,0 +1,74 @@
+unit_test.run_prefix = "burn_cell_GOW_"
+
+# unit_test runtime parameters
+unit_test.small_temp = 1.e1
+unit_test.small_dens = 1.e-60
+unit_test.tff_reduc = 1.e-1
+# number of integration steps
+unit_test.nsteps = 100000
+# max total time
+unit_test.tmax = 7.e20
+# initial temperature
+unit_test.temperature = 2e1
+# initial number density
+unit_test.ninit = 1e2
+# initial number densities (will be scaled to metallicity provided below automatically by burn_cell)
+unit_test.primary_species_1 = 1e0
+unit_test.primary_species_2 = 1e-4
+unit_test.primary_species_3 = 1e-4
+unit_test.primary_species_4 = 1e-40
+unit_test.primary_species_5 = 1e-40
+unit_test.primary_species_6 = 1e-1
+unit_test.primary_species_7 = 1e-40
+unit_test.primary_species_8 = 1.6e-4
+unit_test.primary_species_9 = 1e-6
+unit_test.primary_species_10 = 1e-40
+unit_test.primary_species_11 = 1e-40
+unit_test.primary_species_12 = 3.2e-4
+unit_test.primary_species_13 = 1.7e-6
+unit_test.primary_species_14 = 1e-40
+unit_test.primary_species_15 = 1e-40
+unit_test.primary_species_16 = 1e-40
+unit_test.primary_species_17 = 1e-40
+unit_test.primary_species_18 = 1e-40
+
+# integrator runtime parameters
+# are we using GOW chemistry? then we use number densities
+integrator.use_number_densities = 1
+# we do not want to subtract the internal energy
+integrator.subtract_internal_energy = 0
+# we do not want to clip species between 0 and 1
+integrator.do_species_clip = 0
+# minimum positive value of number densities 
+integrator.SMALL_X_SAFE = 1e-60
+integrator.burner_verbose = 0
+# do you want to use the jacobian calculated in a previous step?
+integrator.use_jacobian_caching = 0
+# integration will fail if the number density > X_reject_buffer*atol
+integrator.X_reject_buffer = 1e100
+# Set which jacobian to use
+# 1 = analytic jacobian
+# 2 = numerical jacobian
+integrator.jacobian = 2
+# do you want to normalize abundances within VODE? (you don't!)
+integrator.renormalize_abundances = 0
+# tolerances
+integrator.rtol_spec = 1.0e-4
+integrator.atol_spec = 1.0e-10
+integrator.rtol_enuc = 1.0e-4
+integrator.atol_enuc = 1.0e-10
+
+#assumed redshift for Pop III star formation
+network.redshift = 0.0
+network.metallicity = 1
+network.dust2gas_ratio = 1
+network.small_x = 1e-60
+network.chi = 1
+network.Av = 0.1
+network.crate = 1e-17
+
+# amrex runtime parameters
+# these params help debug the code
+#amrex.throw_exception = 1
+amrex.signal_handling = 0
+

@@ -9,6 +9,11 @@ if(BUILD_UNIT_TEST_MC)
   add_subdirectory(burn_cell_metal_chem)
 endif()
 
+if(BUILD_UNIT_TEST_GC)
+  #add GOW test
+  add_subdirectory(burn_cell_GOW)
+endif()
+
 #uncomment below if you want to see the values of all CMAKE variables
 #get_cmake_property(_variableNames VARIABLES)
 #list (SORT _variableNames)
