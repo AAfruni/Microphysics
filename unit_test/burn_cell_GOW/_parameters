@@ -18,7 +18,7 @@ tfirst        real       0.0
 nsteps        int        1000
 
 # initial temperature
-temperature   real       2e1
+temperature   real       1e2
 
 # initial number density
 ninit         real       1e2

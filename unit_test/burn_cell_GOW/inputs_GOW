@@ -5,32 +5,32 @@ unit_test.small_temp = 1.e1
 unit_test.small_dens = 1.e-60
 unit_test.tff_reduc = 1.e-1
 # number of integration steps
-unit_test.nsteps = 100000
+unit_test.nsteps = 100
 # max total time
 unit_test.tmax = 7.e20
 # initial temperature
-unit_test.temperature = 2e1
+unit_test.temperature = 1e2
 # initial number density
-unit_test.ninit = 1e2
+unit_test.ninit = 1e1
 # initial number densities (will be scaled to metallicity provided below automatically by burn_cell)
-unit_test.primary_species_1 = 1e0
-unit_test.primary_species_2 = 1e-4
-unit_test.primary_species_3 = 1e-4
-unit_test.primary_species_4 = 1e-40
-unit_test.primary_species_5 = 1e-40
-unit_test.primary_species_6 = 1e-1
-unit_test.primary_species_7 = 1e-40
-unit_test.primary_species_8 = 1.6e-4
-unit_test.primary_species_9 = 1e-6
-unit_test.primary_species_10 = 1e-40
-unit_test.primary_species_11 = 1e-40
-unit_test.primary_species_12 = 3.2e-4
-unit_test.primary_species_13 = 1.7e-6
-unit_test.primary_species_14 = 1e-40
-unit_test.primary_species_15 = 1e-40
-unit_test.primary_species_16 = 1e-40
-unit_test.primary_species_17 = 1e-40
-unit_test.primary_species_18 = 1e-40
+unit_test.primary_species_1 = 1e0       #h
+unit_test.primary_species_2 = 1e-4      #hp
+unit_test.primary_species_3 = 3e-4      #elec
+unit_test.primary_species_4 = 1e-10     #h2
+unit_test.primary_species_5 = 1e-40     #h2p
+unit_test.primary_species_6 = 1e-1      #he
+unit_test.primary_species_7 = 1.450654e-08     #hep
+unit_test.primary_species_8 = 1e-40     #carbon
+unit_test.primary_species_9 = 1.6e-4     #cp
+unit_test.primary_species_10 = 1.0e-7   #co
+unit_test.primary_species_11 = 1e-40    #hcop
+unit_test.primary_species_12 = 3.2e-4   #o
+unit_test.primary_species_13 = 1.7e-6   #si
+unit_test.primary_species_14 = 1e-40    #sip
+unit_test.primary_species_15 = 1e-40    #ch
+unit_test.primary_species_16 = 1e-40    #oh
+unit_test.primary_species_17 = 2.681411e-07    #h3p
+unit_test.primary_species_18 = 1e-40    #op
 
 # integrator runtime parameters
 # are we using GOW chemistry? then we use number densities
@@ -60,14 +60,14 @@ integrator.atol_enuc = 1.0e-10
 
 network.redshift = 0.0
 network.metallicity = 1
-network.dust2gas_ratio = 1
+#d2g gets divided by 0.01 (solar ratio) --> Zd=1 if d2g=0.01
+network.dust2gas_ratio = 0.01
 network.small_x = 1e-60
 network.chi = 1
-network.Av = 0.1
-network.crate = 1e-17
+network.Av = 0
+network.crate = 2e-16
 
 # amrex runtime parameters
 # these params help debug the code
 #amrex.throw_exception = 1
 amrex.signal_handling = 0
-

@@ -12,6 +12,6 @@ dust2gas_ratio                 real               1e0
 # Cosmic ray ionization rate (per s)
 crate                          real               2e-16
 # Av
-Av                          real               0.6
+Av                          real               0.
 # Ambient radiation field
 chi                          real               1

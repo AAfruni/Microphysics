@@ -7,6 +7,7 @@
 #include <burner.H>
 #include <eos.H>
 #include <extern_parameters.H>
+#include <fundamental_constants.H>
 #include <network.H>
 #include <actual_network.H>
 
@@ -49,10 +50,10 @@ auto burn_cell_c() -> int {
       numdens[n - 1] = unit_test_rp::primary_species_7;
       break;
     case 8:
-      numdens[n - 1] = unit_test_rp::primary_species_8*metal;
+      numdens[n - 1] = unit_test_rp::primary_species_8;
       break;
     case 9:
-      numdens[n - 1] = unit_test_rp::primary_species_9;
+      numdens[n - 1] = unit_test_rp::primary_species_9*metal;
       break;
     case 10:
       numdens[n - 1] = unit_test_rp::primary_species_10;
@@ -135,8 +136,23 @@ auto burn_cell_c() -> int {
 
   std::cout << "initial eint: " << state.e << std::endl;
 
+
+  std::ostringstream oss;
+  std::ostringstream oss1;
+  std::ostringstream oss2;
+  oss << std::fixed << std::setprecision(2) << unit_test_rp::ninit;
+  oss1 << std::fixed << std::setprecision(2) << network_rp::chi;
+  oss2 << std::fixed << std::setprecision(2) << metal;
+  std::string Nfile = oss.str();
+  std::string Chifile = oss1.str();
+  std::string Metalfile = oss2.str();
+  std::replace(Nfile.begin(), Nfile.end(), '.', '_');
+  std::replace(Chifile.begin(), Chifile.end(), '.', '_');
+  std::replace(Metalfile.begin(), Metalfile.end(), '.', '_');
+
   // name of output file
-  std::ofstream state_over_time("state_over_time.txt");
+  std::string filename = "State/state_over_time_n" + Nfile + "_chi" + Chifile + "_met" + Metalfile + ".txt";
+  std::ofstream state_over_time(filename);
 
   // save the initial state -- we'll use this to determine
   // how much things changed over the entire burn
@@ -152,28 +168,59 @@ auto burn_cell_c() -> int {
     const std::string &element = short_spec_names_cxx[x];
     state_over_time << std::setw(15) << element;
   }
-  state_over_time << std::endl;
+    state_over_time << std::setw(15) << "HeatPE";
+    state_over_time << std::setw(15) << "HeatCR";
+    state_over_time << std::setw(15) << "CoolCplus";
+    state_over_time << std::setw(15) << "CoolC0";
+    state_over_time << std::setw(15) << "CoolDustcoll";
+    state_over_time << std::setw(15) << "CoolDustrec";
+    state_over_time << std::setw(15) << "CoolCO";
+    state_over_time << std::setw(15) << "CoolO0";
+    state_over_time << std::setw(15) << "CoolH2";
+    state_over_time << std::setw(15) << "CoolLyA";
+    state_over_time << std::setw(15) << "grCharge";
+
+    state_over_time << std::endl;
 
   amrex::Real t = 0.0;
+
+  state.heatPE = 0.0;
+  state.heatCR = 0.0;
+  state.coolCplus = 0.0;
+  state.coolC0 = 0.0;
+  state.coolDustcoll = 0.0;
+  state.coolDustrec = 0.0;
+  state.coolCO = 0.0;
+  state.coolO0 = 0.0;
+  state.coolH2 = 0.0;
+  state.coolLyA = 0.0;
 
   state_over_time << std::setw(10) << t;
   state_over_time << std::setw(15) << sum_numdens;
   state_over_time << std::setw(15) << state.rho;
   state_over_time << std::setw(15) << state.T;
+  //state_over_time << std::setw(15) << state.e * C::m_p /(1.5*C::k_B*((1-2*state.xn[3]/sum_numdens) + state.xn[3]/sum_numdens+state.xn[2]/sum_numdens+0.1));
   state_over_time << std::setw(15) << state.aux[0];
   for (x = 0; x < NumSpec; ++x) {
     state_over_time << std::setw(15) << state.xn[x];
   }
+  state_over_time << std::setw(15) << state.heatPE;
+  state_over_time << std::setw(15) << state.heatCR;
+  state_over_time << std::setw(15) << state.coolCplus;
+  state_over_time << std::setw(15) << state.coolC0;
+  state_over_time << std::setw(15) << state.coolDustcoll;
+  state_over_time << std::setw(15) << state.coolDustrec;
+  state_over_time << std::setw(15) << state.coolCO;
+  state_over_time << std::setw(15) << state.coolO0;
+  state_over_time << std::setw(15) << state.coolH2;
+  state_over_time << std::setw(15) << state.coolLyA;
+  state_over_time << std::setw(15) << network_rp::chi*std::sqrt(state.T)/state.xn[2]; // gr charge rate
   state_over_time << std::endl;
 
   // loop over steps, burn, and output the current state
   // the loop below is similar to that used in krome and GPUAstroChem
-  amrex::Real dd = rhotot;
-  amrex::Real dd1 = 0.0_rt;
 
   for (n = 0; n < unit_test_rp::nsteps; n++) {
-
-    dd1 = dd;
 
     amrex::Real rhotmp = 0.0_rt;
 
@@ -185,33 +232,15 @@ auto burn_cell_c() -> int {
     amrex::Real tff = std::sqrt(M_PI * 3.0 / (32.0 * rhotmp * grav_constant));
     amrex::Real dt = unit_test_rp::tff_reduc * tff;
 
-    // scale the density
-    dd += dt * (dd / tff);
-
     // stop the test if dt is very small
     if (dt < 10) {
       break;
     }
 
-    // stop the test if we have reached very high densities
-    if (dd > 2e-6) {
-      break;
-    }
-
-
-    // scale the number densities
-    for (nn = 0; nn < NumSpec; ++nn) {
-      state.xn[nn] *= dd / dd1;
-    }
 
     // update the number density of electrons due to charge conservation
     balance_charge(state);
 
-    // input the scaled density in burn state
-    rhotmp = 0.0_rt;
-    for (nn = 0; nn < NumSpec; ++nn) {
-      rhotmp += state.xn[nn] * spmasses[nn];
-    }
     state.rho = rhotmp;
 
     // call the EOS to scale internal energy e
@@ -221,45 +250,16 @@ auto burn_cell_c() -> int {
 
     integrator_rp::ode_max_dt = dt*1e0;
     // do the actual integration
+
     burner(state, dt);
-
-    // ensure positivity and normalize
-    //amrex::Real inmfracs[NumSpec] = {-1.0};
-    //amrex::Real insum = 0.0_rt;
-    //for (int nn = 0; nn < NumSpec; ++nn) {
-    //  state.xn[nn] = amrex::max(state.xn[nn], small_x);
-    //  inmfracs[nn] = spmasses[nn] * state.xn[nn] / state.rho;
-    //  insum += inmfracs[nn];
-    //}
-
-    //for (int nn = 0; nn < NumSpec; ++nn) {
-    //  inmfracs[nn] /= insum;
-    //  // update the number densities with conserved mass fractions
-    //  state.xn[nn] = inmfracs[nn] * state.rho / spmasses[nn];
-    //}
 
     // update the number density of electrons due to charge conservation
     balance_charge(state);
 
-    // reconserve mass fractions post charge conservation
-    //insum = 0;
-    //for (int nn = 0; nn < NumSpec; ++nn) {
-    //  state.xn[nn] = amrex::max(state.xn[nn], small_x);
-    //  inmfracs[nn] = spmasses[nn] * state.xn[nn] / state.rho;
-    //  insum += inmfracs[nn];
-    //}
-
-    //for (int nn = 0; nn < NumSpec; ++nn) {
-    //  inmfracs[nn] /= insum;
-    //  // update the number densities with conserved mass fractions
-    //  state.xn[nn] = inmfracs[nn] * state.rho / spmasses[nn];
-    //}
-
     // get the updated T
     eos(eos_input_re, state);
 
-    // ensure T is >= TCMB
-    // state.T = amrex::max(state.T, TCMB);
+    //state.T = unit_test_rp::temperature; // keep T constant
 
     t += dt;
 
@@ -277,17 +277,24 @@ auto burn_cell_c() -> int {
     state_over_time << std::setw(15) << sum_numdens;
     state_over_time << std::setw(15) << state.rho;
     state_over_time << std::setw(12) << state.T;
+    //state_over_time << std::setw(15) << state.e * C::m_p /(1.5*C::k_B*((1-2*state.xn[3]/sum_numdens) + state.xn[3]/sum_numdens+state.xn[2]/sum_numdens+0.1));
     state_over_time << std::setw(12) << state.aux[0];
     for (x = 0; x < NumSpec; ++x) {
       state_over_time << std::setw(15) << state.xn[x];
     }
+    state_over_time << std::setw(15) << state.heatPE/sum_numdens;
+    state_over_time << std::setw(15) << state.heatCR/sum_numdens;
+    state_over_time << std::setw(15) << state.coolCplus/sum_numdens;
+    state_over_time << std::setw(15) << state.coolC0/sum_numdens;
+    state_over_time << std::setw(15) << state.coolDustcoll;
+    state_over_time << std::setw(15) << state.coolDustrec;
+    state_over_time << std::setw(15) << state.coolCO/sum_numdens;
+    state_over_time << std::setw(15) << state.coolO0/sum_numdens; 
+    state_over_time << std::setw(15) << state.coolH2/sum_numdens;
+    state_over_time << std::setw(15) << state.coolLyA/sum_numdens;
+    state_over_time << std::setw(15) << network_rp::chi*std::sqrt(state.T)/state.xn[2]; // gr charge rate
     state_over_time << std::endl;
     std::cout << "step " << n << " done with dt = " << dt << std::endl;
-
-    // print some output at intermediate densities for testing purposes if redshift > 0
-    if (state.rho > 1e-18 && state.rho < 1.2e-18 && redshift > 0) {
-      std::cout << "Tgas = " << state.T << std::endl;
-    }
 
   }
   state_over_time.close();
@@ -299,14 +306,26 @@ auto burn_cell_c() -> int {
   std::cout << "------------------------------------" << std::endl;
   std::cout << "T initial = " << state_in.T << std::endl;
   std::cout << "T final =   " << state.T << std::endl;
+  //std::cout << "T final from eint =   " << state.e * C::m_p /(1.5*C::k_B*((1-2*state.xn[3]/sum_numdens) + state.xn[3]/sum_numdens+state.xn[2]/sum_numdens+0.1)) << std::endl;
+  //std::cout << "T final from eint =   " << state.e * state.mu * C::m_p / (1.5 * C::k_B) << std::endl;
   std::cout << "Tdust initial = " << state_in.aux[0] << std::endl;
   std::cout << "Tdust final =   " << state.aux[0] << std::endl;
   std::cout << "Eint initial = " << state_in.e << std::endl;
-  std::cout << "Eint final =   " << state.e << std::endl;
+  std::cout << "Eint final =   " << state.e << std::endl; 
   std::cout << "rho initial = " << state_in.rho << std::endl;
   std::cout << "rho final =   " << state.rho << std::endl;
   std::cout << "numdens final =   " << sum_numdens << std::endl;
-
+  std::cout << "HeatPE final =   " << state.heatPE/sum_numdens << std::endl;
+  std::cout << "HeatCR final =   " << state.heatCR/sum_numdens << std::endl;
+  std::cout << "CoolCplus final =   " << state.coolCplus/sum_numdens << std::endl;
+  std::cout << "CoolC0 final =   " << state.coolC0/sum_numdens << std::endl;
+  std::cout << "CoolDustcoll final =   " << state.coolDustcoll << std::endl;
+  std::cout << "CoolDustrec final =   " << state.coolDustrec << std::endl;
+  std::cout << "CoolCO final =   " << state.coolCO/sum_numdens << std::endl;
+  std::cout << "CoolO0 final =   " << state.coolO0/sum_numdens << std::endl;
+  std::cout << "CoolH2 final =   " << state.coolH2/sum_numdens << std::endl;
+  std::cout << "CoolLyA final =   " << state.coolLyA/sum_numdens << std::endl;
+  std::cout << "grCharge final =   " << network_rp::chi*std::sqrt(state.T)/state.xn[2] << std::endl;
   std::cout << "------------------------------------" << std::endl;
   std::cout << "New number densities: " << std::endl;
   for (n = 0; n < NumSpec; ++n) {

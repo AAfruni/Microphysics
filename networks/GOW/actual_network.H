@@ -6,16 +6,15 @@
 
 #include <AMReX_REAL.H>
 #include <AMReX_Array.H>
+#include <string>
 
 #include <fundamental_constants.H>
 #include <network_properties.H>
 #include <burn_type.H>
 
-using namespace amrex;
-
 void actual_network_init();
 
-const std::string network_name = "pynucastro-cxx";
+const std::string network_name = "jaff-chem";
 
 namespace network
 {

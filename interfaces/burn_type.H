@@ -80,6 +80,18 @@ struct burn_t
   // scaling used to make e we integrate dimensionless
   amrex::Real e_scale{};
 
+  //heating and cooling rates -- AA 
+  amrex::Real heatPE{};
+  amrex::Real heatCR{};
+  amrex::Real coolCplus{};
+  amrex::Real coolC0{};
+  amrex::Real coolDustcoll{};
+  amrex::Real coolDustrec{};
+  amrex::Real coolCO{};
+  amrex::Real coolO0{};
+  amrex::Real coolH2{};
+  amrex::Real coolLyA{};
+
   // derivatives needed for calling the EOS
   amrex::Real dedr{};
   amrex::Real dedT{};

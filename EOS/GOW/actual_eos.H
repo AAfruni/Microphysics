@@ -88,9 +88,11 @@ void actual_eos (I input, T& state)
     amrex::Real sum_Abarinv = 0.0_rt;
     amrex::Real sum_gammasinv = 0.0_rt;
     amrex::Real rhotot = 0.0_rt;
+    amrex::Real sum_numdens = 0.0_rt;
 
     for (int n = 0; n < NumSpec; ++n) {
         rhotot += state.xn[n]*spmasses[n];
+        sum_numdens += state.xn[n];
     }
 
     for (int n = 0; n < NumSpec; ++n) {
@@ -98,7 +100,7 @@ void actual_eos (I input, T& state)
         sum_gammasinv += (state.xn[n]*protonmass/rhotot) * (1.0/(gammas[n]-1.0));
     }
 
-    sum_Abarinv *= protonmass/rhotot;
+    sum_Abarinv *= protonmass/rhotot; 
     state.mu = 1.0 / sum_Abarinv;
     sum_gammasinv /= sum_Abarinv;
 
@@ -120,7 +122,10 @@ void actual_eos (I input, T& state)
 
         temp = state.T;
         dens = state.rho;
+        //eint = state.T / C::m_p * (1.5*C::k_B*((1-2*state.xn[3]/sum_numdens) + state.xn[3]/sum_numdens+state.xn[2]/sum_numdens+0.1));
+        //eint = 1.5 * C::k_B / (state.mu * C::m_p) * state.T;     
         eint = sum_gammasinv * sum_Abarinv * gasconstant * state.T;
+
         break;
 
     case eos_input_re:
@@ -133,6 +138,8 @@ void actual_eos (I input, T& state)
 
             // stop the integration if the internal energy < 0
             AMREX_ASSERT(state.e > 0.);
+            //temp = state.e * C::m_p /(1.5*C::k_B*((1-2*state.xn[3]/sum_numdens) + state.xn[3]/sum_numdens+state.xn[2]/sum_numdens+0.1));//state.e /( sum_gammasinv * gasconstant * sum_Abarinv);
+            //temp = state.e * state.mu * C::m_p / (1.5 * C::k_B);  
             temp = state.e /( sum_gammasinv * gasconstant * sum_Abarinv);
             eint = state.e;
         }
